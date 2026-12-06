@@ -101,7 +101,9 @@ box_url = "https://fritz.box"
 pin_sha256 = "<64 Hexziffern>"
 ```
 
-Der Pin ist der SHA-256-Wert des DER-kodierten Zertifikats und wird nach jedem Verbindungsaufbau geprüft. Alternativ (oder zusätzlich) kann `ca_file` auf eine PEM-Datei mit dem Box-Zertifikat zeigen; dann gilt die normale Prüfung einschließlich Hostname. `https://` ohne Pin und ohne `ca_file` wird abgelehnt – es gibt keinen ungeprüften Modus und keinen Rückfall auf http. Weiterleitungen der Box werden nie verfolgt. Ein neues Zertifikat (zum Beispiel nach dem Zurücksetzen auf Werkseinstellungen) braucht einen neuen Pin.
+Der Pin ist der SHA-256-Wert des DER-kodierten Zertifikats und wird nach jedem Verbindungsaufbau geprüft. Alternativ (oder zusätzlich) kann `ca_file` auf eine PEM-Datei mit dem Box-Zertifikat zeigen; dann gilt die normale Prüfung einschließlich Hostname. `https://` ohne Pin und ohne `ca_file` wird abgelehnt – es gibt keinen ungeprüften Modus und keinen Rückfall auf http. Weiterleitungen der Box werden nie verfolgt.
+
+Ein neues Zertifikat braucht einen neuen Pin. Die Box erzeugt ein neues selbstsigniertes Zertifikat nicht nur nach dem Zurücksetzen auf Werkseinstellungen, sondern auch bei einem normalen FRITZ!OS-Update (beobachtet an einer 7690, 8.50 auf 8.51). Der Sammler lehnt dann jede Verbindung ab und protokolliert `TLS certificate check failed (fingerprint or CA mismatch)`; er versucht es weiter, meldet sich aber nicht von selbst. Prüfen Sie den Pin nach jedem FRITZ!OS-Update und lassen Sie Ihre eigene Überwachung `health.last_error` (`tls_error`) oder `health.last_packet_ts` in `dns_live.json` beobachten.
 
 > [!NOTE]
 > Der HTTPS-Weg mit Pin ist umgesetzt und per Unit-Test geprüft, aber noch nicht an echter Hardware verifiziert (die Tests an der Box liefen bisher nur mit `http://`). Rückmeldungen sind willkommen.

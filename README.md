@@ -101,7 +101,9 @@ box_url = "https://fritz.box"
 pin_sha256 = "<64 hex digits>"
 ```
 
-The pin is the SHA-256 of the DER-encoded certificate and is checked after every handshake. As an alternative (or in addition) set `ca_file` to a PEM file of the box certificate; then normal verification including the host name applies. `https://` without pin or `ca_file` is refused - there is no unverified mode and no fallback to http. Redirects from the box are never followed. A new certificate (for example after a factory reset) needs a new pin.
+The pin is the SHA-256 of the DER-encoded certificate and is checked after every handshake. As an alternative (or in addition) set `ca_file` to a PEM file of the box certificate; then normal verification including the host name applies. `https://` without pin or `ca_file` is refused - there is no unverified mode and no fallback to http. Redirects from the box are never followed.
+
+A new certificate needs a new pin. The box creates a new self-signed certificate not only after a factory reset but also after a regular FRITZ!OS update (observed with 7690, 8.50 to 8.51). The collector then refuses every connection and logs `TLS certificate check failed (fingerprint or CA mismatch)`; it keeps retrying but sends no alert by itself. Check the pin after every FRITZ!OS update, and let your own monitoring watch `health.last_error` (`tls_error`) or `health.last_packet_ts` in `dns_live.json`.
 
 > [!NOTE]
 > The HTTPS path with a pin is implemented and unit-tested, but not yet verified against real hardware (the tests on the box so far used `http://` only). Feedback is welcome.
